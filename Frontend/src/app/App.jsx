@@ -6,8 +6,13 @@ import Reports from '../pages/Reports'
 import Inventory from '../pages/Inventory'
 import Customers from '../pages/Customers'
 import DashboardLayout from '../layouts/DashboardLayout'
+import Landing from '../landing/pages/Landing'
 
 const App = () => {
+  const token = localStorage.getItem('token')
+  if (!token) {
+    return <Landing />
+  }
   return (
     <div>
     {/* <Routes>
