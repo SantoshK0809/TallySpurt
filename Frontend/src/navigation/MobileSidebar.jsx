@@ -1,11 +1,25 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Menu, X, Tag } from "lucide-react";
+import { LogOut, Menu, X, Tag } from "lucide-react";
 
-import { navigationItems } from "./navigation.config";
+import { getNavigationForRole } from "./navigation.config";
+import SidebarUser from "./SidebarUser";
+import useAuth from "../hooks/useAuth";
+import useShop from "../hooks/useShop";
+import useLogout from "../hooks/mutations/useLogout";
 
 export default function MobileSidebar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, role } = useAuth();
+  const { shop, shopId } = useShop();
+  const logoutMutation = useLogout();
+
+  const navigation = getNavigationForRole(role, shopId);
+
+  const handleLogout = () => {
+    setIsOpen(false);
+    logoutMutation.mutate();
+  };
 
   return (
     <>
@@ -17,7 +31,9 @@ export default function MobileSidebar() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold">TallySpurt</p>
+            <p className="truncate text-sm font-semibold">
+              {shop?.name || "TallySpurt"}
+            </p>
 
             <p className="text-[9px] uppercase tracking-widest text-muted-foreground">
               Retail Console
@@ -57,7 +73,9 @@ export default function MobileSidebar() {
               <Tag className="size-4" />
             </div>
 
-            <p className="font-semibold">TallySpurt</p>
+            <p className="truncate font-semibold">
+              {shop?.name || "TallySpurt"}
+            </p>
           </div>
 
           <button
@@ -71,14 +89,13 @@ export default function MobileSidebar() {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-          {navigationItems.map((item) => {
+          {navigation.map((item) => {
             const Icon = item.icon;
 
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === "/"}
                 onClick={() => setIsOpen(false)}
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
@@ -89,7 +106,6 @@ export default function MobileSidebar() {
                 }
               >
                 <Icon className="size-5 shrink-0" />
-
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -97,16 +113,21 @@ export default function MobileSidebar() {
         </nav>
 
         <div className="border-t border-border p-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">
-              RK
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <SidebarUser user={user} />
             </div>
 
-            <div className="min-w-0 text-xs font-medium">
-              <p className="truncate">Rajesh Kumar</p>
-
-              <p className="truncate text-muted-foreground">Store Manager</p>
-            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-red-600 disabled:opacity-50"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <LogOut className="size-4" />
+            </button>
           </div>
         </div>
       </aside>

@@ -1,12 +1,14 @@
 import { Store } from "lucide-react";
 
 export default function SidebarHeader({ shop }) {
+  const logoSrc = shop?.logoUrl || shop?.logo || null;
+
   return (
     <div className="flex items-center gap-3">
-      {shop?.logo ? (
+      {logoSrc ? (
         <img
-          src={shop.logo}
-          alt={`${shop.name} logo`}
+          src={logoSrc}
+          alt={`${shop?.name || "Shop"} logo`}
           className="size-10 shrink-0 rounded-lg object-cover"
         />
       ) : (

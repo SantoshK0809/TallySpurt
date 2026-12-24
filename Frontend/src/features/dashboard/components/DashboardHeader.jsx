@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { ScanLine } from "lucide-react";
+import useShop from "../../../hooks/useShop";
 
 export default function DashboardHeader() {
+  const { shopId } = useShop();
+
   return (
     <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -15,7 +18,7 @@ export default function DashboardHeader() {
       </div>
 
       <Link
-        to="/billing"
+        to={shopId ? `/shops/${shopId}/billing` : "#"}
         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background shadow-sm transition-colors hover:bg-foreground/90 sm:w-auto"
       >
         <ScanLine className="size-4" />

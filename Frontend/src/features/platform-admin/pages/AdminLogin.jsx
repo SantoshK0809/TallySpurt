@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,93 +11,43 @@ import {
   Tag,
 } from "lucide-react";
 import { toast } from "sonner";
+import useAdminLogin from "../../../hooks/mutations/useAdminLogin";
+import useAuth from "../../../hooks/useAuth";
 
 export default function AdminLogin() {
-  const navigate = useNavigate();
+  const adminLoginMutation = useAdminLogin();
+  const { authError } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [busy, setBusy] = useState(false);
 
-  /*
-   * TEMPORARY ADMIN LOGIN
-   *
-   * Replace this with your real API call.
-   *
-   * POST /api/auth/admin/login
-   *
-   * Body:
-   * {
-   *   email,
-   *   password
-   * }
-   *
-   * The backend MUST verify that the authenticated
-   * user has the siteAdmin / superAdmin role.
-   */
-
-  async function adminLogin({ email, password }) {
-    if (!email || !password) {
-        toast.error("Email and password are required.");
-      return {
-        ok: false,
-        error: "Email and password are required.",
-      };
-    }
-
-    // Temporary response for frontend development only.
-    // REMOVE when backend authentication is connected.
-
-    return {
-      ok: true,
-      user: {
-        name: "Platform Administrator",
-        email,
-        role: "siteAdmin",
-      },
-    };
-  }
+  const busy = adminLoginMutation.isPending;
 
   async function handleSubmit(e) {
     e.preventDefault();
 
     if (busy) return;
 
-    setBusy(true);
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      toast.error("Email and password are required.");
+      return;
+    }
 
     try {
-      const response = await adminLogin({
-        email: email.trim(),
+      const admin = await adminLoginMutation.mutateAsync({
+        email: trimmedEmail,
         password,
       });
 
-      if (!response.ok) {
-        toast.error(response.error || "Unable to authenticate administrator.");
-        return;
+      if (admin) {
+        toast.success(`Welcome back, ${admin.name}`);
       }
-
-      /*
-       * This frontend check is useful for UX,
-       * but backend authorization is still mandatory.
-       */
-
-      if (response.user.role !== "siteAdmin") {
-        toast.error("You are not authorized to access the admin console.");
-        return;
-      }
-
-      toast.success("Administrator authenticated.");
-
-      navigate("/admin/dashboard", {
-        replace: true,
-      });
     } catch (error) {
-      console.error("Admin login error:", error);
-
-      toast.error("Something went wrong while signing in. Please try again.");
-    } finally {
-      setBusy(false);
+      toast.error(
+        error?.message || "Something went wrong while signing in. Please try again."
+      );
     }
   }
 
@@ -177,6 +127,15 @@ export default function AdminLogin() {
             {/* Login card */}
 
             <div className="mt-8 rounded-[24px] border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-sm sm:p-8">
+              {(authError?.status === 403 || adminLoginMutation.error) && (
+                <div
+                  role="alert"
+                  className="mb-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                >
+                  {adminLoginMutation.error?.message || authError?.message}
+                </div>
+              )}
+
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Email */}
 
