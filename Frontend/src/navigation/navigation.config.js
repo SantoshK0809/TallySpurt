@@ -1,39 +1,3 @@
-// import {
-//   LayoutDashboard,
-//   ScanLine,
-//   Package,
-//   BarChart3,
-//   Users,
-// } from "lucide-react";
-
-// export const navigationItems = [
-//   {
-//     to: "/",
-//     label: "Dashboard",
-//     icon: LayoutDashboard,
-//   },
-//   {
-//     to: "/billing",
-//     label: "New Bill",
-//     icon: ScanLine,
-//   },
-//   {
-//     to: "/inventory",
-//     label: "Inventory",
-//     icon: Package,
-//   },
-//   {
-//     to: "/reports",
-//     label: "Reports",
-//     icon: BarChart3,
-//   },
-//   {
-//     to: "/customers",
-//     label: "Customers",
-//     icon: Users,
-//   },
-// ];
-
 import {
   LayoutDashboard,
   ScanLine,
@@ -44,51 +8,62 @@ import {
   Settings,
 } from "lucide-react";
 
+import { USER_ROLES } from "../constants/roles";
+
 export const navigationItems = [
   {
-    to: "/dashboard",
+    segment: "dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
-    roles: ["shopOwner", "salesperson"],
+    roles: [USER_ROLES.SHOP_OWNER, USER_ROLES.SHOP_EMPLOYEE],
   },
   {
-    to: "/billing",
+    segment: "billing",
     label: "New Bill",
     icon: ScanLine,
-    roles: ["shopOwner", "salesperson"],
+    roles: [USER_ROLES.SHOP_OWNER, USER_ROLES.SHOP_EMPLOYEE],
   },
   {
-    to: "/inventory",
+    segment: "inventory",
     label: "Inventory",
     icon: Package,
-    roles: ["shopOwner", "salesperson"],
+    roles: [USER_ROLES.SHOP_OWNER, USER_ROLES.SHOP_EMPLOYEE],
   },
   {
-    to: "/customers",
+    segment: "customers",
     label: "Customers",
     icon: Users,
-    roles: ["shopOwner", "salesperson"],
+    roles: [USER_ROLES.SHOP_OWNER, USER_ROLES.SHOP_EMPLOYEE],
   },
   {
-    to: "/reports",
+    segment: "reports",
     label: "Reports",
     icon: BarChart3,
-    roles: ["shopOwner"],
+    roles: [USER_ROLES.SHOP_OWNER],
   },
   {
-    to: "/employees",
+    segment: "employees",
     label: "Salespersons",
     icon: UserRoundPlus,
-    roles: ["shopOwner"],
+    roles: [USER_ROLES.SHOP_OWNER],
   },
   {
-    to: "/shop-settings",
+    segment: "settings",
     label: "Shop Settings",
     icon: Settings,
-    roles: ["shopOwner"],
+    roles: [USER_ROLES.SHOP_OWNER],
   },
 ];
 
-export function getNavigationForRole(role) {
-  return navigationItems.filter((item) => item.roles.includes(role));
+export function getNavigationForRole(role, shopId) {
+  if (!role || !shopId) {
+    return [];
+  }
+
+  return navigationItems
+    .filter((item) => item.roles.includes(role))
+    .map((item) => ({
+      ...item,
+      to: `/shops/${shopId}/${item.segment}`,
+    }));
 }

@@ -1,6 +1,9 @@
 import { Bell, Menu, ShieldCheck } from "lucide-react";
+import useAuth from "../../../hooks/useAuth";
+import { ROLE_LABELS } from "../../../constants/roles";
 
-export default function AdminHeader({onMenuClick}) {
+export default function AdminHeader({ onMenuClick }) {
+  const { user, role } = useAuth();
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center border-b border-zinc-200 bg-white/90 px-5 backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-[1500px] items-center justify-between">
@@ -26,7 +29,7 @@ export default function AdminHeader({onMenuClick}) {
             <ShieldCheck className="size-4 text-[#E97D1A]" />
 
             <span className="text-xs font-semibold text-zinc-700">
-              platformAdmin
+              {user?.name || ROLE_LABELS[role] || "Platform Admin"}
             </span>
           </div>
 

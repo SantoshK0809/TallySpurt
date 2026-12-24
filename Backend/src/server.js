@@ -1,15 +1,14 @@
-require("dotenv").config();
-
+const env = require("./config/env");
 const app = require("../app.js");
-const PORT = process.env.PORT || 3000;
 const prisma = require("./config/database");
 
 const startServer = async () => {
   try {
+    await prisma.$connect();
     console.log("Database connected successfully");
 
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+    app.listen(env.port, () => {
+      console.log(`Server is running on port ${env.port}`);
     });
   } catch (error) {
     console.error("Failed to connect to database:", error);
@@ -20,7 +19,3 @@ const startServer = async () => {
 };
 
 startServer();
-
-// app.listen(PORT, () => {
-//   console.log(`Server is running on port ${PORT}`);
-// });

@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
+import useShop from "../../../hooks/useShop";
 
 export default function LowStockAlerts({ items }) {
+  const { shopId } = useShop();
+
   return (
     <section className="card-soft min-w-0 p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h3 className="text-base font-semibold">Low Stock Alerts</h3>
 
         <Link
-          to="/inventory"
+          to={shopId ? `/shops/${shopId}/inventory` : "#"}
           className="shrink-0 text-xs font-medium text-brand hover:underline"
         >
           Manage

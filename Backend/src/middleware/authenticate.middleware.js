@@ -1,37 +1,108 @@
+// const { findUserById } = require("../services/user.service")
+// const { AUTH_COOKIE_NAME } = require('../constants/auth.constants');
+
+// const jwt = require("jsonwebtoken");
+
+// const isAuthenticated = async (req, res, next) => {
+//   try {
+//     // const token = req.cookies.accessToken;
+//     const token = req.cookies?.[AUTH_COOKIE_NAME];
+
+//     if (!token) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Authentication required.",
+//       });
+//     }
+
+//     const decoded = jwt.verify(
+//       token,
+//       process.env.JWT_SECRET
+//     );
+
+//     // const user = await User.findById(decoded.userId)
+//     //   .select("-password");
+//     const user = await findUserById(decoded.userId);
+
+//     // if (!user) {
+//     //   return res.status(401).json({
+//     //     success: false,
+//     //     message: "User not found.",
+//     //   });
+//     // }
+
+//     if (!user || !user.isActive) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid or inactive account.",
+//       });
+//     }
+
+//     req.user = user;
+
+//     next();
+//   } catch (error) {
+//     return res.status(401).json({
+//       success: false,
+//       message: "Invalid or expired authentication token.",
+//     });
+//   }
+// };
+
+// module.exports = isAuthenticated
+
+
 const jwt = require("jsonwebtoken");
+const {
+  findUserById,
+} = require("../services/user.service");
+const { AUTH_COOKIE_NAME } = require("../constants/auth.constants")
 
-function isAuthenticated(req, res, next) {
+const isAuthenticated = async (req, res, next) => {
+  const token = req.cookies?.[AUTH_COOKIE_NAME];
+
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      message: "Authentication required.",
+    });
+  }
+
+  let decoded;
+
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader) {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError" ||
+      error.name === "NotBeforeError"
+    ) {
       return res.status(401).json({
-        message: "Access Denied: No Token Provided",
+        success: false,
+        message: "Invalid or expired session.",
       });
     }
 
-    const token = authHeader.split(" ")[1];
+    return next(error);
+  }
 
-    if (!token) {
+  try {
+    const user = await findUserById(decoded.userId);
+
+    if (!user || !user.isActive) {
       return res.status(401).json({
-        message: "Access Denied: Invalid Authorization Header",
+        success: false,
+        message: "Invalid or inactive account.",
       });
     }
-
-    const user = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
     req.user = user;
 
-    next();
+    return next();
   } catch (error) {
-    console.error(
-      `Something went wrong while authenticating the user - ${error.message}`
-    );
-
-    return res.status(401).json({
-      message: "Invalid or expired token",
-    });
+    return next(error);
   }
-}
+};
 
 module.exports = isAuthenticated;

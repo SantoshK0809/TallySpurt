@@ -1,124 +1,5 @@
-// import { useState } from "react";
-// import { Link, useNavigate } from "react-router-dom";
-// import { Tag, LogIn, Store, ScanLine, ShieldCheck } from "lucide-react";
-// import { toast } from "sonner";
-// // import { useAuth } from "../lib/";
-
-// const TABS = [
-//   { key: "shopOwner", label: "Shop Owner", icon: Store, demo: { email: "owner@vanya.in", password: "owner123" } },
-//   { key: "salesman", label: "Sales Person", icon: ScanLine, demo: { email: "sales@vanya.in", password: "sales123" } },
-// ];
-
-// export default function Login() {
-// //   const { login } = useAuth();
-// const login = ({ email, password, expectedRole }) => {
-//   // Placeholder login function, replace with actual authentication logic
-//   if ((email === "owner@vanya.in" && password === "owner123" && expectedRole === "shopOwner") ||
-//       (email === "sales@vanya.in" && password === "sales123" && expectedRole === "salesman")) {
-//     return { ok: true, user: { name: email.split("@")[0] } };
-//   }
-//   return { ok: false, error: "Invalid credentials" };
-// };
-
-// const navigate = useNavigate();
-//   const [tab, setTab] = useState("shopOwner");
-//   const [email, setEmail] = useState("");
-//   const [password, setPassword] = useState("");
-//   const [siteAdmin, setSiteAdmin] = useState(false);
-//   const [busy, setBusy] = useState(false);
-
-//   function onSubmit(e) {
-//     e.preventDefault();
-//     setBusy(true);
-//     const expectedRole = siteAdmin ? "siteAdmin" : tab;
-//     const res = login({ email, password, expectedRole });
-//     setBusy(false);
-//     if (!res.ok) { toast.error(res.error); return; }
-//     toast.success(`Welcome back, ${res.user.name}`);
-//     navigate({ to: "/dashboard", replace: true });
-//   }
-
-//   function fillDemo() {
-//     if (siteAdmin) { setEmail("admin@console.in"); setPassword("admin123"); return; }
-//     const t = TABS.find((t) => t.key === tab);
-//     setEmail(t.demo.email); setPassword(t.demo.password);
-//   }
-
-//   return (
-//     <div className="grid min-h-screen place-items-center px-4 py-10">
-//       <div className="w-full max-w-md">
-//         <Link to="/" className="mb-8 flex items-center justify-center gap-3">
-//           <div className="grid size-10 place-items-center rounded-lg bg-brand text-brand-foreground shadow-sm">
-//             <Tag className="size-5" strokeWidth={2.5} />
-//           </div>
-//           <div className="leading-tight">
-//             <p className="text-lg font-semibold tracking-tight">TallySpurt</p>
-//             <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Retail Console</p>
-//           </div>
-//         </Link>
-
-//         <div className="card-soft p-8">
-//           <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
-//           <p className="mt-1 text-sm text-muted-foreground">Choose your role, then use the credentials your admin shared.</p>
-
-//           {/* Role tabs */}
-//           <div className={"mt-6 grid grid-cols-2 gap-2 rounded-[14px] bg-surface-muted p-1 " + (siteAdmin ? "opacity-40 pointer-events-none" : "")}>
-//             {TABS.map((t) => {
-//               const Icon = t.icon;
-//               const active = tab === t.key;
-//               return (
-//                 <button
-//                   key={t.key}
-//                   type="button"
-//                   onClick={() => setTab(t.key)}
-//                   className={
-//                     "inline-flex items-center justify-center gap-2 rounded-[10px] py-2 text-sm font-semibold transition-colors " +
-//                     (active ? "bg-background text-foreground shadow-sm ring-1 ring-black/5" : "text-muted-foreground hover:text-foreground")
-//                   }
-//                 >
-//                   <Icon className="size-4" /> {t.label}
-//                 </button>
-//               );
-//             })}
-//           </div>
-
-//           <form onSubmit={onSubmit} className="mt-6 space-y-4">
-//             <div>
-//               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Email</label>
-//               <input
-//                 type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-//                 placeholder="you@shop.in"
-//                 className="w-full rounded-[12px] border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
-//               />
-//             </div>
-//             <div>
-//               <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Password</label>
-//               <input
-//                 type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
-//                 placeholder="••••••••"
-//                 className="w-full rounded-[12px] border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/30"
-//               />
-//             </div>
-//             <button
-//               type="submit" disabled={busy}
-//               className="inline-flex w-full items-center justify-center gap-2 rounded-[12px] bg-foreground py-3 text-sm font-semibold text-background hover:bg-foreground/90 disabled:opacity-50"
-//             >
-//               <LogIn className="size-4" /> Sign in as {siteAdmin ? "Site Admin" : TABS.find((t) => t.key === tab).label}
-//             </button>
-//           </form>
-
-//           <p className="mt-6 text-center text-xs text-muted-foreground">
-//             Accounts are created by your admin.{" "}
-//             <Link to="/signup" className="font-semibold text-brand">Need access?</Link>
-//           </p>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -135,112 +16,43 @@ import {
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
+import useLogin from "../../../hooks/mutations/useLogin";
+import useAuth from "../../../hooks/useAuth";
 
 export default function Login() {
-  const navigate = useNavigate();
+  const loginMutation = useLogin();
+  const { authError } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [busy, setBusy] = useState(false);
 
-  /*
-   * TEMPORARY LOGIN FUNCTION
-   *
-   * Replace this function with your real authentication implementation.
-   *
-   * Your real API should receive:
-   *
-   * {
-   *   email,
-   *   password
-   * }
-   *
-   * The backend should determine the user's role.
-   *
-   * Example successful response:
-   *
-   * {
-   *   ok: true,
-   *   user: {
-   *     id: "...",
-   *     name: "Rajesh Kumar",
-   *     email: "owner@example.com",
-   *     role: "shopOwner"
-   *   }
-   * }
-   */
-
-  async function login({ email, password }) {
-    // Remove this temporary implementation
-    // when your real authentication API is connected.
-
-    if (!email || !password) {
-      toast.error("Email and password are required.");
-      return {
-        ok: false,
-        error: "Email and password are required.",
-      };
-    }
-
-    return {
-      ok: true,
-      user: {
-        name: email.split("@")[0],
-        email,
-        role: "shopOwner",
-      },
-    };
-  }
+  const busy = loginMutation.isPending;
 
   async function onSubmit(e) {
     e.preventDefault();
 
     if (busy) return;
 
-    setBusy(true);
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      toast.error("Email and password are required.");
+      return;
+    }
 
     try {
-      const res = await login({
-        email: email.trim(),
+      const user = await loginMutation.mutateAsync({
+        email: trimmedEmail,
         password,
       });
 
-      if (!res.ok) {
-        toast.error(res.error || "Unable to sign in.");
-        return;
-      }
-
-      toast.success(`Welcome back, ${res.user.name}`);
-
-      /*
-       * Redirect based on the role returned
-       * by your BACKEND — not selected by the user.
-       */
-
-      switch (res.user.role) {
-        case "shopOwner":
-          navigate("/dashboard", {
-            replace: true,
-          });
-          break;
-
-        case "salesman":
-        case "salesPerson":
-          navigate("/billing", {
-            replace: true,
-          });
-          break;
-
-        default:
-          toast.error("Your account does not have access to this application.");
+      if (user) {
+        toast.success(`Welcome back, ${user.name}`);
       }
     } catch (error) {
-      console.error("Login error:", error);
-
-      toast.error("Something went wrong while signing in. Please try again.");
-    } finally {
-      setBusy(false);
+      toast.error(
+        error?.message || "Something went wrong while signing in. Please try again."
+      );
     }
   }
 
@@ -415,6 +227,15 @@ export default function Login() {
               </div>
 
               {/* Form */}
+
+              {(authError?.status === 403 || loginMutation.error) && (
+                <div
+                  role="alert"
+                  className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {loginMutation.error?.message || authError?.message}
+                </div>
+              )}
 
               <form onSubmit={onSubmit} className="mt-8 space-y-5">
                 {/* Email */}

@@ -1,18 +1,25 @@
 import { Link } from "react-router-dom";
 import { formatINR } from "../../../lib/storeHelpers.jsx";
+import useShop from "../../../hooks/useShop";
+import usePermissions from "../../../hooks/usePermissions";
 
 export default function RecentBills({ bills }) {
+  const { shopId } = useShop();
+  const { isShopOwner } = usePermissions();
+
   return (
     <section className="card-soft min-w-0 p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h3 className="text-base font-semibold">Recent Bills</h3>
 
-        <Link
-          to="/reports"
-          className="shrink-0 text-xs font-medium text-brand hover:underline"
-        >
-          View All
-        </Link>
+        {isShopOwner && shopId && (
+          <Link
+            to={`/shops/${shopId}/reports`}
+            className="shrink-0 text-xs font-medium text-brand hover:underline"
+          >
+            View All
+          </Link>
+        )}
       </div>
 
       {bills.length === 0 ? (

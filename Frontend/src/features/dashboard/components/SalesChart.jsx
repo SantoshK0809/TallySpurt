@@ -10,8 +10,13 @@ import {
 } from "recharts";
 
 import { formatINR } from "../../../lib/storeHelpers.jsx";
+import useShop from "../../../hooks/useShop";
+import usePermissions from "../../../hooks/usePermissions";
 
 export default function SalesChart({ data }) {
+  const { shopId } = useShop();
+  const { isShopOwner } = usePermissions();
+
   return (
     <section className="card-soft mt-6 p-4 sm:mt-8 sm:p-6">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -21,12 +26,14 @@ export default function SalesChart({ data }) {
           <p className="text-xs text-muted-foreground">Daily revenue trend</p>
         </div>
 
-        <Link
-          to="/reports"
-          className="w-fit text-xs font-medium text-brand hover:underline"
-        >
-          View full report →
-        </Link>
+        {isShopOwner && shopId && (
+          <Link
+            to={`/shops/${shopId}/reports`}
+            className="w-fit text-xs font-medium text-brand hover:underline"
+          >
+            View full report →
+          </Link>
+        )}
       </div>
 
       <div className="h-56 w-full sm:h-64 lg:h-72">

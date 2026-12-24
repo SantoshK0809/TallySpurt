@@ -1,19 +1,30 @@
+const { StatusCodes } = require("http-status-codes");
+const ApiError = require("../utils/ApiError");
+
 function authorize(...allowedRoles) {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({
-        message: "Unauthorized: User not authenticated",
-      });
-    }
+    return (req, res, next) => {
+        const principal = req.user || req.admin;
 
-    if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({
-        message: "Forbidden: You do not have permission to access this resource",
-      });
-    }
+        if (!principal) {
+            return next(
+                new ApiError(
+                    StatusCodes.UNAUTHORIZED,
+                    "Unauthorized: User not authenticated."
+                )
+            );
+        }
 
-    next();
-  };
+        if (!allowedRoles.includes(principal.role)) {
+            return next(
+                new ApiError(
+                    StatusCodes.FORBIDDEN,
+                    "Forbidden: You do not have permission to access this resource."
+                )
+            );
+        }
+
+        return next();
+    };
 }
 
 module.exports = authorize;

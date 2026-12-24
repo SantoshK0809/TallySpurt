@@ -155,7 +155,10 @@ import {
   X,
 } from "lucide-react";
 
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
+import useAuth from "../../../hooks/useAuth";
+import useLogout from "../../../hooks/mutations/useLogout";
+import { ROLE_LABELS } from "../../../constants/roles";
 
 const navigation = [
   {
@@ -176,7 +179,8 @@ const navigation = [
 ];
 
 export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
-  const navigate = useNavigate();
+  const { user, role } = useAuth();
+  const logoutMutation = useLogout();
 
   function closeSidebar() {
     setSidebarOpen(false);
@@ -184,13 +188,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
 
   function handleLogout() {
     closeSidebar();
-
-    // Later:
-    // await logout();
-
-    navigate("/admin/login", {
-      replace: true,
-    });
+    logoutMutation.mutate();
   }
 
   return (
@@ -328,18 +326,19 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
 
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-zinc-900">
-                Platform Admin
+                {user?.name || "Platform Admin"}
               </p>
 
               <p className="truncate text-[11px] text-zinc-500">
-                Administrator
+                {ROLE_LABELS[role] || "Administrator"}
               </p>
             </div>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="grid size-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-white hover:text-red-500"
+              disabled={logoutMutation.isPending}
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-zinc-400 transition hover:bg-white hover:text-red-500 disabled:opacity-50"
               aria-label="Logout"
             >
               <LogOut className="size-4" />

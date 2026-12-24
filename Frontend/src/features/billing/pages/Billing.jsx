@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../../../lib/useStore.jsx";
 import { formatINR } from "../../../lib/storeHelpers.jsx";
+import useAuth from "../../../hooks/useAuth.js";
 import { CheckCircle2, Printer, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -12,9 +13,7 @@ import OrderSummary from "../components/OrderSummary.jsx";
 
 export default function Billing() {
   const { addBill, findBySku } = useStore();
-
-  // Placeholder until actual auth integration
-  const user = { name: "Admin" };
+  const { user } = useAuth();
 
   const [scan, setScan] = useState("");
   const [items, setItems] = useState([]);
