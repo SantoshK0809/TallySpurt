@@ -15,16 +15,47 @@ const loginSchema = z.object({
 
 const adminLoginSchema = loginSchema;
 
+const MAX_BCRYPT_PASSWORD_BYTES = 72;
+
+const passwordSchema = (label = "Password") =>
+    z
+        .string({ error: `${label} is required.` })
+        .min(8, `${label} must contain at least 8 characters.`)
+        .refine(
+            (value) => Buffer.byteLength(value, "utf8") <= MAX_BCRYPT_PASSWORD_BYTES,
+            `${label} cannot exceed ${MAX_BCRYPT_PASSWORD_BYTES} bytes.`
+        );
+
 const registerEmployeeSchema = z.object({
     name: z
         .string({ error: "Name is required." })
         .trim()
         .min(1, "Name is required."),
     email: emailSchema,
-    password: z
-        .string({ error: "Password is required." })
-        .min(8, "Password must contain at least 8 characters."),
+    password: passwordSchema("Password"),
 });
+
+const changePasswordSchema = z
+    .object({
+        currentPassword: z
+            .string({ error: "Current password is required." })
+            .min(1, "Current password is required."),
+        newPassword: passwordSchema("New password"),
+        confirmPassword: z.string().optional(),
+    })
+    .refine(
+        (data) =>
+            data.confirmPassword === undefined ||
+            data.newPassword === data.confirmPassword,
+        {
+            path: ["confirmPassword"],
+            message: "New password and confirmation do not match.",
+        }
+    )
+    .refine((data) => data.newPassword !== data.currentPassword, {
+        path: ["newPassword"],
+        message: "New password must be different from your current password.",
+    });
 
 const businessCategories = [
     "CLOTHING",
@@ -65,6 +96,7 @@ const registerShopAndOwnerSchema = z.object({
 module.exports = {
     loginSchema,
     adminLoginSchema,
+    changePasswordSchema,
     registerEmployeeSchema,
     registerShopAndOwnerSchema,
 };

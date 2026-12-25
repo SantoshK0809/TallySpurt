@@ -1,17 +1,20 @@
 const env = require("./config/env");
+const logger = require("./utils/logger");
 const app = require("../app.js");
 const prisma = require("./config/database");
 
 const startServer = async () => {
   try {
     await prisma.$connect();
-    console.log("Database connected successfully");
+    logger.info("Database connected successfully");
 
     app.listen(env.port, () => {
-      console.log(`Server is running on port ${env.port}`);
+      logger.info(`Server is running on port ${env.port}`, {
+        nodeEnv: env.nodeEnv,
+      });
     });
   } catch (error) {
-    console.error("Failed to connect to database:", error);
+    logger.error("Failed to connect to database", { error });
 
     await prisma.$disconnect();
     process.exit(1);
