@@ -13,18 +13,36 @@ const {
 
 const SHOP_ROLES = [ROLES.SHOP_OWNER, ROLES.SHOP_EMPLOYEE];
 
-const isPasswordChangedAfterToken = (passwordChangedAt, tokenIssuedAt) => {
-    if (!passwordChangedAt || !tokenIssuedAt) {
+const isPasswordChangedAfterToken = (passwordChangedAt, decoded) => {
+    if (!passwordChangedAt) {
         return false;
     }
 
-    const changedTimestamp = Math.floor(new Date(passwordChangedAt).getTime() / 1000);
-    return changedTimestamp > tokenIssuedAt;
+    const changedAtMs = new Date(passwordChangedAt).getTime();
+
+    // Support direct numeric timestamp arg (backward-compatible) or decoded JWT object
+    if (typeof decoded === "number") {
+        return Math.floor(changedAtMs / 1000) > decoded;
+    }
+
+    if (
+        decoded &&
+        typeof decoded.issuedAtMs === "number" &&
+        Number.isFinite(decoded.issuedAtMs)
+    ) {
+        return changedAtMs >= decoded.issuedAtMs;
+    }
+
+    if (!decoded?.iat) {
+        return false;
+    }
+
+    return Math.floor(changedAtMs / 1000) > decoded.iat;
 };
 
 const extractAndVerifyToken = (req) => {
     const token = req.cookies?.[AUTH_COOKIE_NAME];
-    if (!token) {
+    if (!token || typeof token !== "string") {
         throw new ApiError(
             StatusCodes.UNAUTHORIZED,
             "Authentication required. Please login."
@@ -49,7 +67,13 @@ const extractAndVerifyToken = (req) => {
         throw error;
     }
 
-    if (!decoded.sub || typeof decoded.sub !== "string") {
+    if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        !decoded.sub ||
+        typeof decoded.sub !== "string" ||
+        typeof decoded.iat !== "number"
+    ) {
         throw new ApiError(
             StatusCodes.UNAUTHORIZED,
             "Invalid access token."
@@ -75,7 +99,15 @@ const validateShopUserAccess = async (decoded) => {
         );
     }
 
-    if (isPasswordChangedAfterToken(user.passwordChangedAt, decoded.iat)) {
+    // Invalidate tokens issued prior to a role change or shop reassignment
+    if (decoded.role !== user.role || decoded.shopId !== user.shopId) {
+        throw new ApiError(
+            StatusCodes.UNAUTHORIZED,
+            "Your session is no longer valid. Please login again."
+        );
+    }
+
+    if (isPasswordChangedAfterToken(user.passwordChangedAt, decoded)) {
         throw new ApiError(
             StatusCodes.UNAUTHORIZED,
             "Password was recently changed. Please login again."
@@ -125,7 +157,14 @@ const validateAdminAccess = async (decoded) => {
         );
     }
 
-    if (isPasswordChangedAfterToken(admin.passwordChangedAt, decoded.iat)) {
+    if (decoded.role !== ROLES.PLATFORM_ADMIN || decoded.shopId !== null) {
+        throw new ApiError(
+            StatusCodes.UNAUTHORIZED,
+            "Your session is no longer valid. Please login again."
+        );
+    }
+
+    if (isPasswordChangedAfterToken(admin.passwordChangedAt, decoded)) {
         throw new ApiError(
             StatusCodes.UNAUTHORIZED,
             "Password was recently changed. Please login again."

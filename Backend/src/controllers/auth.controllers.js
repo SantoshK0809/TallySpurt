@@ -1,5 +1,6 @@
 const asyncHandler = require("../middleware/asyncHandler");
 const ApiResponse = require("../utils/ApiResponse");
+const logger = require("../utils/logger");
 const authService = require("../services/authService");
 const { StatusCodes } = require("http-status-codes");
 const {
@@ -125,6 +126,63 @@ const handleGetCurrentUser = asyncHandler(async (req, res) => {
     );
 });
 
+// @desc    Change password for authenticated shop user
+// @route   PATCH /api/v1/auth/change-password
+// @access  Private (SHOP_OWNER, SHOP_EMPLOYEE)
+const handleUserChangePassword = asyncHandler(async (req, res) => {
+    await authService.changeUserPassword({
+        userId: req.user.id,
+        currentPassword: req.body.currentPassword,
+        newPassword: req.body.newPassword,
+    });
+
+    clearAuthCookie(res);
+    res.set("Cache-Control", "no-store");
+
+    logger.info("Shop user password changed", {
+        requestId: req.requestId,
+        userId: req.user.id,
+        shopId: req.user.shopId,
+        role: req.user.role,
+    });
+
+    res.status(StatusCodes.OK).json(
+        new ApiResponse(
+            StatusCodes.OK,
+            null,
+            "Password changed successfully. Please sign in again."
+        )
+    );
+});
+
+// @desc    Change password for authenticated platform admin
+// @route   PATCH /api/v1/auth/admin/change-password
+// @access  Private (PLATFORM_ADMIN)
+const handleAdminChangePassword = asyncHandler(async (req, res) => {
+    await authService.changeAdminPassword({
+        adminId: req.admin.id,
+        currentPassword: req.body.currentPassword,
+        newPassword: req.body.newPassword,
+    });
+
+    clearAuthCookie(res);
+    res.set("Cache-Control", "no-store");
+
+    logger.info("Platform admin password changed", {
+        requestId: req.requestId,
+        adminId: req.admin.id,
+        role: req.admin.role,
+    });
+
+    res.status(StatusCodes.OK).json(
+        new ApiResponse(
+            StatusCodes.OK,
+            null,
+            "Password changed successfully. Please sign in again."
+        )
+    );
+});
+
 module.exports = {
     handleEmployeeRegister,
     handleShopAndOwnerRegister,
@@ -132,4 +190,6 @@ module.exports = {
     handleAdminLogin,
     handleUserLogout,
     handleGetCurrentUser,
+    handleUserChangePassword,
+    handleAdminChangePassword,
 };
