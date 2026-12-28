@@ -5,7 +5,8 @@ import Loader from "../../components/common/Loader";
 
 export default function ShopProtectedRoute() {
     const { user, role, shopId, isAuthenticated, isLoading } = useAuth();
-    const { shopId: routeShopId } = useParams();
+    // const { shopId: routeShopId } = useParams();
+    const { slug: routeSlug } = useParams();
     const location = useLocation();
 
     if (isLoading) {
@@ -20,11 +21,21 @@ export default function ShopProtectedRoute() {
         return <Navigate to="/admin/dashboard" replace />;
     }
 
-    if (!shopId) {
+    // if (!shopId) {
+    //     return <Navigate to="/login" replace />;
+    // }
+
+    // if (routeShopId !== shopId) {
+    //     return <Navigate to={getDashboardRoute(user)} replace />;
+    // }
+
+    const userShopSlug = user?.shop?.slug;
+
+    if (!user?.shopId || !userShopSlug) {
         return <Navigate to="/login" replace />;
     }
 
-    if (routeShopId !== shopId) {
+    if (routeSlug !== userShopSlug) {
         return <Navigate to={getDashboardRoute(user)} replace />;
     }
 
