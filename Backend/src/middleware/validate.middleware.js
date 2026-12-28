@@ -3,7 +3,7 @@ const ApiError = require("../utils/ApiError");
 
 const validateBody = (schema) => (req, res, next) => {
     const parsed = schema.safeParse(req.body);
-
+    console.log("Here is the parsed body" + parsed);
     if (!parsed.success) {
         const errors = parsed.error.issues.map((issue) => ({
             field: issue.path.join(".") || "body",

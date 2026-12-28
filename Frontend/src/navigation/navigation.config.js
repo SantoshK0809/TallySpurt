@@ -55,8 +55,8 @@ export const navigationItems = [
   },
 ];
 
-export function getNavigationForRole(role, shopId) {
-  if (!role || !shopId) {
+export function getNavigationForRole(role, slug) {
+  if (!role || !slug) {
     return [];
   }
 
@@ -64,6 +64,7 @@ export function getNavigationForRole(role, shopId) {
     .filter((item) => item.roles.includes(role))
     .map((item) => ({
       ...item,
-      to: `/shops/${shopId}/${item.segment}`,
+      // to: `/shops/${shopId}/${item.segment}`,
+      to: `/shops/${slug}/${item.segment}`,
     }));
 }

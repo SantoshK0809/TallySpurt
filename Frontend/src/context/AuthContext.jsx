@@ -43,6 +43,7 @@ export function AuthProvider({ children }) {
             role: user?.role ?? null,
             accountType: user?.accountType ?? null,
             shopId: user?.shopId ?? null,
+            slug: user?.shop?.slug,
             isAuthenticated: Boolean(user),
             isLoading,
             isFetching,

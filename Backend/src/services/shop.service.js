@@ -18,6 +18,17 @@ const createSlug = (shopName) => {
     return `${baseSlug}-${suffix}`;
 };
 
+const SHOP_SELECT = {
+    id: true,
+    name: true,
+    // subPath: true,
+    slug: true,
+    status: true,
+    shopType: true,
+    demoStartedAt: true,
+    demoExpiresAt: true,
+};
+
 const createShopWithOwner = async ({
     shopData,
     ownerData,
@@ -122,6 +133,36 @@ const createShopWithOwner = async ({
     }
 };
 
+const findShopBySubPath = async (subPath) => {
+    return prisma.shop.findUnique({
+        where: {
+            subPath,
+        },
+        select: SHOP_SELECT,
+    });
+};
+
+const findShopById = async (shopId) => {
+    return prisma.shop.findUnique({
+        where: {
+            id: shopId,
+        },
+        select: SHOP_SELECT,
+    });
+};
+
+const findShopBySlug = async (slug) => {
+    return prisma.shop.findUnique({
+        where: {
+            slug,
+        },
+        select: SHOP_SELECT,
+    });
+};
+
 module.exports = {
     createShopWithOwner,
+    findShopBySubPath,
+    findShopById,
+    findShopBySlug
 };

@@ -34,12 +34,19 @@ export function getDashboardRoute(user) {
         return "/admin/dashboard";
     }
 
+    // if (
+    //     (user.role === USER_ROLES.SHOP_OWNER ||
+    //         user.role === USER_ROLES.SHOP_EMPLOYEE) &&
+    //     user.shopId
+    // ) {
+    //     return `/shops/${user.shop.slug}/dashboard`;
+    // }
     if (
-        (user.role === USER_ROLES.SHOP_OWNER ||
-            user.role === USER_ROLES.SHOP_EMPLOYEE) &&
-        user.shopId
+        [USER_ROLES.SHOP_OWNER, USER_ROLES.SHOP_EMPLOYEE].includes(user.role) &&
+        user.shopId &&
+        user.shop?.slug
     ) {
-        return `/shops/${user.shopId}/dashboard`;
+        return `/shops/${user.shop.slug}/dashboard`;
     }
 
     return "/login";
@@ -65,7 +72,7 @@ export function isSafeRedirectPath(path, user) {
         return false;
     }
 
-    const shopPrefix = `/shops/${user.shopId}`;
+    const shopPrefix = `/shops/${user.shop.slug}`;
     if (!path.startsWith(shopPrefix)) {
         return false;
     }

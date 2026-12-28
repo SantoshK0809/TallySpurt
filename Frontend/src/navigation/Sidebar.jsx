@@ -10,10 +10,12 @@ import useLogout from "../hooks/mutations/useLogout";
 
 export function AppSidebar() {
   const { user, role } = useAuth();
-  const { shop, shopId } = useShop();
+  // const { shop, shopId } = useShop();
   const logoutMutation = useLogout();
 
-  const navigation = getNavigationForRole(role, shopId);
+  // const navigation = getNavigationForRole(role, shopId);
+  const { shop } = useShop();
+  const navigation = getNavigationForRole(role, shop?.slug);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-sidebar md:flex">
@@ -32,10 +34,9 @@ export function AppSidebar() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-surface text-brand shadow-sm"
-                    : "text-muted-foreground hover:bg-surface/60 hover:text-foreground"
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive
+                  ? "bg-surface text-brand shadow-sm"
+                  : "text-muted-foreground hover:bg-surface/60 hover:text-foreground"
                 }`
               }
             >

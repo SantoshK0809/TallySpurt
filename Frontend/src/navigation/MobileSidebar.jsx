@@ -11,10 +11,13 @@ import useLogout from "../hooks/mutations/useLogout";
 export default function MobileSidebar() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, role } = useAuth();
-  const { shop, shopId } = useShop();
+  // const { shop, shopId } = useShop();
   const logoutMutation = useLogout();
 
-  const navigation = getNavigationForRole(role, shopId);
+  // const navigation = getNavigationForRole(role, shopId);
+  
+  const { shop } = useShop();
+  const navigation = getNavigationForRole(role, shop?.slug);
 
   const handleLogout = () => {
     setIsOpen(false);
@@ -63,9 +66,8 @@ export default function MobileSidebar() {
 
       {/* Mobile Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-border bg-sidebar shadow-xl transition-transform duration-300 md:hidden ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] max-w-[85vw] flex-col border-r border-border bg-sidebar shadow-xl transition-transform duration-300 md:hidden ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-border px-5">
           <div className="flex items-center gap-3">
@@ -98,10 +100,9 @@ export default function MobileSidebar() {
                 to={item.to}
                 onClick={() => setIsOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-surface text-brand shadow-sm"
-                      : "text-muted-foreground hover:bg-surface/60 hover:text-foreground"
+                  `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${isActive
+                    ? "bg-surface text-brand shadow-sm"
+                    : "text-muted-foreground hover:bg-surface/60 hover:text-foreground"
                   }`
                 }
               >

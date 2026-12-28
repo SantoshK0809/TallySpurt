@@ -89,9 +89,9 @@ const router = createBrowserRouter([
         ],
     },
 
-    // Shop Application (strictly scoped to authenticated user's shopId)
+    // Shop Application (strictly scoped to authenticated user's shop slug)
     {
-        path: "/shops/:shopId",
+        path: "/shops/:slug",
         element: <ShopProtectedRoute />,
         children: [
             {
